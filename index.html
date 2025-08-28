@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos generales del cuerpo */
+        body {
+            background-color: #fde9f2; /* Un fondo rosa pastel */
+            background-image: radial-gradient(#f7c6e0 1px, transparent 1px);
+            background-size: 15px 15px;
+            font-family: 'Patrick Hand', cursive; /* Fuente principal estilo 'a mano' */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden; /* Evita el scroll horizontal */
+        }
+
+        /* El contenedor principal que simula una página de scrapbook */
+        .scrapbook-page {
+            position: relative; /* Esencial para posicionar elementos dentro */
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 3 / 4; /* Proporción de la página */
+            background-color: #fffafc;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden; /* Oculta lo que se salga de la página */
+            border: 1px solid #f7c6e0;
+            padding: 20px; /* Añadimos padding para que el contenido no esté pegado a los bordes */
+            display: flex; /* Usamos flexbox para organizar el contenido */
+            flex-direction: column; /* Apilamos los elementos verticalmente */
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        /* Estilo base para cada foto (efecto polaroid) */
+        .photo {
+            position: absolute; /* Permite colocar las fotos en cualquier lugar */
+            background-color: white;
+            padding: 8px 8px 20px 8px; /* Espacio para el borde blanco */
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, z-index 0s 0.3s; /* Añadimos transición para z-index */
+            cursor: pointer;
+            touch-action: manipulation; /* Mejora la respuesta táctil */
+            z-index: 2; /* Las fotos están por encima de los corazones, pero debajo del texto principal */
+        }
+
+        /* Efecto al pasar el mouse o al tocar (para móviles) */
+        .photo:hover, .photo.active {
+            transform: scale(1.1) rotate(0deg) !important; /* Al pasar el mouse/tocar, la foto se agranda y endereza */
+            z-index: 10; /* Se pone por encima de las demás */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Quitamos la transición de z-index para que sea inmediato */
+        }
+
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        /* Contenedor para el texto de la carta */
+        .letter-text {
+            position: relative; /* Cambiado a relative para que fluya con el contenido */
+            width: 90%; /* Ocupa más ancho */
+            margin-top: 150px; /* Espacio para el título y subtítulo */
+            margin-bottom: 20px;
+            font-family: 'Caveat', cursive; /* Fuente especial para la carta */
+            font-size: 1.3rem;
+            line-height: 1.5;
+            color: #5c5457;
+            text-align: center; /* Centramos el texto */
+            z-index: 5; /* Asegura que el texto esté por encima de las fotos */
+            background-color: rgba(255, 255, 255, 0.8); /* Fondo semitransparente para el texto */
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Título principal */
+        .main-title {
+            position: absolute;
+            top: 20px; /* Posición más alta */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            color: #e15d94;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            z-index: 6; /* Por encima de todo */
+            white-space: nowrap; /* Evita que el título se divida en varias líneas */
+        }
+        
+        /* Subtítulo */
+        .subtitle {
+            position: absolute;
+            top: 80px; /* Debajo del título */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #f28ab2;
+            z-index: 6; /* Por encima de todo */
+            white-space: nowrap; /* Evita que el subtítulo se divida en varias líneas */
+        }
+
+        /* Contenedor de fotos para mejor organización */
+        .photos-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Permite que los clicks pasen a los elementos debajo si no están sobre una foto */
+        }
+
+        .photos-container .photo {
+            pointer-events: all; /* Reactiva los clicks solo en las fotos */
+        }
+
+        /* Decoraciones de corazón */
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+            z-index: 1; /* Detrás de las fotos y el texto */
+            animation: pulse 2s infinite ease-in-out; /* Animación de pulsación */
+        }
+
+        .heart:nth-child(1) { animation-delay: 0s; }
+        .heart:nth-child(2) { animation-delay: 0.5s; }
+        .heart:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        /* --- POSICIONES DE LAS FOTOS --- */
+        /* Ajustadas para que no se superpongan tanto al texto */
+        #photo1 { top: 15%; left: 5%; width: 25%; transform: rotate(-15deg); }
+        #photo2 { top: 55%; left: 8%; width: 30%; transform: rotate(10deg); } /* Ajustada la posición */
+        #photo3 { top: 10%; right: 5%; width: 28%; transform: rotate(12deg); }
+        #photo4 { top: 40%; right: 10%; width: 25%; transform: rotate(-8deg); }
+        #photo5 { top: 70%; right: 5%; width: 35%; transform: rotate(15deg); } /* Ajustada la posición */
+        #photo6 { top: 45%; left: 10%; width: 20%; transform: rotate(5deg); }
+
+        /* Media Queries para adaptabilidad en móviles */
+        @media (max-width: 600px) {
+            .main-title {
+                font-size: 2rem;
+                top: 15px;
+            }
+            .subtitle {
+                font-size: 1.2rem;
+                top: 60px;
+            }
+            .letter-text {
+                font-size: 1rem;
+                margin-top: 100px; /* Reducimos el margen superior en móviles */
+                width: 95%;
+                padding: 10px;
+            }
+
+            /* Reajuste de posiciones y tamaños de fotos para móviles */
+            .photo {
+                width: 40%; /* Hacemos las fotos un poco más grandes para que sean más fáciles de tocar */
+                padding: 5px 5px 15px 5px;
+            }
+            #photo1 { top: 10%; left: 2%; width: 35%; transform: rotate(-18deg); }
+            #photo2 { top: 30%; right: 5%; width: 40%; transform: rotate(15deg); }
+            #photo3 { top: 55%; left: 5%; width: 38%; transform: rotate(-10deg); }
+            #photo4 { top: 75%; right: 2%; width: 35%; transform: rotate(8deg); }
+            #photo5 { top: 20%; left: 40%; width: 45%; transform: rotate(5deg); }
+            #photo6 { top: 45%; right: 15%; width: 30%; transform: rotate(-25deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scrapbook-page">
+        <!-- Títulos -->
+        <h1 class="main-title">Para mi mejor amiga</h1>
+        <p class="subtitle">¡Feliz Cumpleaños!</p>
+
+        <!-- Texto de la carta -->
+        <div class="letter-text">
+            <p>
+                Continuando la tarjeta porque se me acabó la tinta... ahora sí, algunos recuerdos, porque de lo que yo más me acuerdo es, primero, la fiesta que tuvimos hace ya unos cuatro años con el Alejandro, ¡vino el streap Alejandro después! Tu relación con Nicolás, quería ayudar a Nicolás a que se diera esa relación jajajajajaj. Igual cuando la relación acabó creo que estuvimos más unidos que nunca. En mi cumpleaños, tú siempre escuchaste mis canciones, mis demos, primero que nadie. Tú sabías de mi relación desde el principio y hasta el final. Siempre nos apoyamos en todo y estoy seguro que seguirá así. Tu familia me quiere y la mía a ti, somos casi familia se puede decir jajaja.
+            </p>
+        </div>
+
+        <!-- Contenedor para las fotos (para manejar mejor su z-index y posición) -->
+        <div class="photos-container">
+            <!-- FOTOS -->
+            <div class="photo" id="photo1">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%201.jpg" alt="Recuerdo de amistad 1">
+            </div>
+            <div class="photo" id="photo2">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%202.jpg" alt="Recuerdo de amistad 2">
+            </div>
+            <div class="photo" id="photo3">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%203.jpg" alt="Recuerdo de amistad 3">
+            </div>
+            <div class="photo" id="photo4">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%204.jpg" alt="Recuerdo de amistad 4">
+            </div>
+            <div class="photo" id="photo5">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%205.jpg" alt="Recuerdo de amistad 5">
+            </div>
+            <div class="photo" id="photo6">
+                <img src="https://raw.githubusercontent.com/Demshott/tarjeta-dama/main/dama%206.jpg" alt="Recuerdo de amistad 6">
+            </div>
+        </div>
+
+        <!-- Decoraciones (Corazones SVG) -->
+        <svg class="heart" style="top: 8%; left: 2%; transform: rotate(-20deg);" viewBox="0 0 24 24"><path fill="#ffc2d4" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="heart" style="top: 80%; left: 50%; width: 30px; height: 30px;" viewBox="0 0 24 24"><path fill="#ffc2d4" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="heart" style="top: 30%; right: 8%; transform: rotate(25deg);" viewBox="0 0 24 24"><path fill="#ffc2d4" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const photos = document.querySelectorAll('.photo');
+
+            photos.forEach(photo => {
+                // Para efectos táctiles en dispositivos móviles
+                photo.addEventListener('touchstart', function() {
+                    this.classList.add('active'); // Agrega la clase 'active' al tocar
+                });
+
+                photo.addEventListener('touchend', function() {
+                    // Retrasa la remoción de 'active' para que el efecto sea visible
+                    setTimeout(() => {
+                        this.classList.remove('active');
+                    }, 300); // Duración de la animación
+                });
+
+                // Para efectos de hover en escritorio (ya estaba, pero lo mantenemos)
+                photo.addEventListener('mouseenter', function() {
+                    this.classList.add('active');
+                });
+
+                photo.addEventListener('mouseleave', function() {
+                    this.classList.remove('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
